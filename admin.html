@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Management | The Espresso Edit</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="wordmark">THE ESPRESSO EDIT.</a>
+    <nav class="main-nav">
+      <a href="index.html">VIEW STORE</a>
+    </nav>
+    <span>ADMIN</span>
+  </header>
+
+  <main class="collection">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">STORE MANAGEMENT</p>
+        <h2>Manage products.</h2>
+      </div>
+      <p>ADMIN PANEL</p>
+    </div>
+
+    <form id="product-form">
+      <input type="hidden" id="edit-product-id">
+
+      <p><label for="admin-name">Product name</label></p>
+      <input id="admin-name" type="text" required placeholder="Product name">
+
+      <p><label for="admin-category">Category</label></p>
+      <select id="admin-category">
+        <option value="machines">Machines</option>
+        <option value="grinders">Grinders</option>
+        <option value="accessories">Accessories</option>
+      </select>
+
+      <p><label for="admin-price">Price ($)</label></p>
+      <input id="admin-price" type="number" min="0.01" step="0.01" required placeholder="249.99">
+
+      <p><label for="admin-image">Image URL</label></p>
+      <input id="admin-image" type="url" required placeholder="https://...">
+
+      <p><label for="admin-tag">Product tag</label></p>
+      <input id="admin-tag" type="text" required placeholder="THE NEW EDIT">
+
+      <p>
+        <button type="submit" class="add-to-cart" id="save-product">
+          ADD PRODUCT
+        </button>
+        <button type="button" id="cancel-edit">CANCEL</button>
+      </p>
+    </form>
+
+    <h3>Current products</h3>
+    <div id="admin-product-list"></div>
+    <p id="admin-message" role="status"></p>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
+

@@ -545,3 +545,18 @@ input {
     justify-content: space-between;
   }
 }
+/* ADMIN-02: out-of-stock products */
+.add-to-cart:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.add-to-cart:disabled:hover {
+  background: transparent;
+  color: inherit;
+}
+
+.product-card.out-of-stock img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}

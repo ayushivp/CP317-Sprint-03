@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders | The Espresso Edit</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .orders-tools { display: flex; gap: 12px; align-items: center; margin: 18px 0 8px; font-size: 13px; }
+    .orders-tools select, .orders-table select { padding: 7px 8px; font: inherit; font-size: 13px; border: 1px solid #d8d2c7; background: #fffefa; }
+    .orders-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    .orders-table th, .orders-table td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #d8d2c7; vertical-align: top; }
+    .orders-table th { font-size: 11px; letter-spacing: 1.5px; color: #77736a; }
+    .orders-table button { padding: 7px 12px; font: inherit; font-size: 12px; cursor: pointer; background: transparent; border: 1px solid #25241f; }
+    .orders-table button:hover { background: #25241f; color: #fffefa; }
+    .order-items { color: #77736a; font-size: 12px; margin-top: 4px; }
+    .badge { font-size: 11px; font-weight: 600; letter-spacing: 1px; }
+    .badge.Cancelled { color: #a33a2b; }
+    .badge.Delivered { color: #3d6b45; }
+    .badge.Shipped, .badge.Processing { color: #9a7851; }
+    #orders-empty { padding: 30px 0; color: #77736a; }
+    #orders-message { margin-top: 16px; min-height: 20px; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="wordmark">THE ESPRESSO EDIT.</a>
+    <nav class="main-nav">
+      <a href="admin.html">PRODUCTS</a>
+      <a href="admin-inventory.html">INVENTORY</a>
+      <a href="admin-orders.html">ORDERS</a>
+      <a href="index.html">VIEW STORE</a>
+    </nav>
+    <span>ADMIN</span>
+  </header>
+
+  <main class="collection">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">STORE MANAGEMENT</p>
+        <h2>Manage orders.</h2>
+      </div>
+      <p id="orders-summary"></p>
+    </div>
+
+    <div class="orders-tools">
+      <label for="status-filter">SHOW</label>
+      <select id="status-filter"><option value="All">All orders</option></select>
+    </div>
+
+    <table class="orders-table">
+      <thead>
+        <tr><th>ORDER</th><th>PLACED</th><th>CUSTOMER</th><th>TOTAL</th><th>STATUS</th><th>CHANGE STATUS</th></tr>
+      </thead>
+      <tbody id="orders-body"></tbody>
+    </table>
+    <p id="orders-empty" hidden>No orders yet. Orders appear here after a customer checks out.</p>
+    <p id="orders-message" role="status"></p>
+  </main>
+
+  <script src="orders.js"></script>
+  <script>
+    const filter = document.getElementById("status-filter");
+    Orders.ORDER_STATUSES.forEach((s) => {
+      const o = document.createElement("option"); o.value = s; o.textContent = s; filter.appendChild(o);
+    });
+    filter.addEventListener("change", render);
+
+    function money(cents) { return "$" + (cents / 100).toFixed(2); }
+
+    function render() {
+      const all = Orders.loadOrders();
+      const shown = Orders.filterOrdersByStatus(all, filter.value);
+      const s = Orders.summarizeOrders(all);
+      document.getElementById("orders-summary").textContent =
+        `${s.total} ORDERS · ${s.Placed} PLACED · ${s.Shipped} SHIPPED · ${s.Delivered} DELIVERED · ${money(s.revenueCents)}`;
+
+      const body = document.getElementById("orders-body");
+      body.innerHTML = "";
+      document.getElementById("orders-empty").hidden = shown.length > 0;
+
+      shown.forEach((order) => {
+        const row = document.createElement("tr");
+
+        const num = document.createElement("td");
+        const strong = document.createElement("strong"); strong.textContent = order.orderNumber;
+        const items = document.createElement("div"); items.className = "order-items";
+        items.textContent = order.items.map((i) => `${i.name} × ${i.quantity}`).join(", ");
+        num.append(strong, items);
+
+        const placed = document.createElement("td");
+        placed.textContent = new Date(order.placedAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" });
+
+        const customer = document.createElement("td");
+        customer.textContent = `${order.shipTo.fullName} (${order.shipTo.city}, ${order.shipTo.province})`;
+
+        const total = document.createElement("td"); total.textContent = money(order.totals.totalCents);
+
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge " + (order.status || "Placed");
+        badge.textContent = (order.status || "Placed").toUpperCase();
+        statusCell.appendChild(badge);
+
+        const change = document.createElement("td");
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "New status for " + order.orderNumber);
+        Orders.ORDER_STATUSES.forEach((st) => {
+          const o = document.createElement("option"); o.value = st; o.textContent = st;
+          if (st === (order.status || "Placed")) o.selected = true;
+          select.appendChild(o);
+        });
+        const save = document.createElement("button"); save.type = "button"; save.textContent = "UPDATE";
+        save.addEventListener("click", () => {
+          const updated = Orders.updateOrderStatus(Orders.loadOrders(), order.orderNumber, select.value);
+          Orders.saveOrders(updated);
+          document.getElementById("orders-message").textContent =
+            `Order ${order.orderNumber} is now ${select.value}.`;
+          render();
+        });
+        change.append(select, document.createTextNode(" "), save);
+
+        row.append(num, placed, customer, total, statusCell, change);
+        body.appendChild(row);
+      });
+    }
+
+    // Refresh if an order is placed in another tab
+    window.addEventListener("storage", (e) => { if (e.key === Orders.ORDERS_KEY) render(); });
+    render();
+  </script>
+</body>
+</html>

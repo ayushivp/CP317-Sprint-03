@@ -87,6 +87,13 @@ function renderProducts(filteredProducts = products) {
 
     const addButton = card.querySelector(".add-to-cart");
 
+    // ADMIN-02: show out-of-stock products and disable their button
+    if (window.Inventory && Inventory.stockOf(product) === 0) {
+      addButton.disabled = true;
+      addButton.textContent = "OUT OF STOCK";
+      card.classList.add("out-of-stock");
+    }
+
     addButton.addEventListener("click", () => {
       addProductToCart(product, addButton);
     });
@@ -97,6 +104,14 @@ function renderProducts(filteredProducts = products) {
 
 function addProductToCart(product, button) {
   const cart = getCart();
+
+  // ADMIN-02: don't let the cart go over the stock level
+  if (window.Inventory && Inventory.availableToAdd(product, cart.getItems()) === 0) {
+    const originalLabel = button.textContent;
+    button.textContent = "NO MORE IN STOCK";
+    setTimeout(() => { button.textContent = originalLabel; }, 1500);
+    return;
+  }
 
   cart.addItem({
     id: product.id,

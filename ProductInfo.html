@@ -8,7 +8,7 @@
         <h1>Featured Products</h1>
         <p>This is a simple product information page.(the machines in the photos are not for sale. this is a prototype)</p>
 
-        <button class = "go-to-cart" type = "button" onclick="window.location.href='products/cart.html'">Cart</button>
+        <button class = "go-to-cart" type = "button" onclick="window.location.href='cart/cart.html'">Cart</button>
         <p>  Cart count: <span id="cart-count">0</span>  </p>
 
         <div class="product">
@@ -18,7 +18,7 @@
             <p>Price: $249.99</p>
             <p>Stock: <span id="machine-1-stock">10</span></p>
             <!--button to add to cart with data attributes for product id and price in cents-->
-            <button class="add-to-cart" data-id="machine-1" data-price-cents="24999" type="button">
+            <button class="add-to-cart" data-id="espresso-machine-1" data-price-cents="24999" type="button">
                 Add to Cart
             </button>
         </div>
@@ -30,7 +30,7 @@
             <p>Price: $159.99</p>
             <p>Stock: <span id="machine-2-stock">10</span></p>
             <!--button to add to cart with data attributes for product id and price in cents-->
-            <button class="add-to-cart" data-id="machine-2" data-price-cents="15999" type="button">
+            <button class="add-to-cart" data-id="espresso-machine-2" data-price-cents="15999" type="button">
                 Add to Cart
             </button>
         </div>
@@ -57,12 +57,12 @@
 
             <button class = "reset-cart" type = "button" onclick="localStorage.removeItem('espresso-edit-cart'); location.reload();">Reset Cart</button>
 
-    <script src="products/cart.js"></script>
+    <script src="cart/cart.js"></script>
     <script>
         const CART_KEY = "espresso-edit-cart";
         const STOCK_BY_ID = {
-            "machine-1": 10,
-            "machine-2": 10,
+            "espresso-machine-1": 10,
+            "espresso-machine-2": 10,
             "machine-3": 10
         };
 

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory | The Espresso Edit</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .inventory-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 14px; }
+    .inventory-table th, .inventory-table td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #d8d2c7; }
+    .inventory-table th { font-size: 11px; letter-spacing: 1.5px; color: #77736a; }
+    .inventory-table input { width: 80px; padding: 8px; font: inherit; border: 1px solid #d8d2c7; }
+    .status { font-size: 12px; font-weight: 600; }
+    .status.out { color: #a33a2b; }
+    .status.low { color: #9a7851; }
+    .status.ok { color: #3d6b45; }
+    .inventory-table button { padding: 8px 14px; font: inherit; font-size: 12px; cursor: pointer; background: transparent; border: 1px solid #25241f; }
+    .inventory-table button:hover { background: #25241f; color: #fffefa; }
+    #inventory-message { margin-top: 18px; min-height: 20px; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="wordmark">THE ESPRESSO EDIT.</a>
+    <nav class="main-nav">
+      <a href="admin.html">PRODUCTS</a>
+      <a href="admin-inventory.html">INVENTORY</a>
+      <a href="admin-orders.html">ORDERS</a>
+      <a href="index.html">VIEW STORE</a>
+    </nav>
+    <span>ADMIN</span>
+  </header>
+
+  <main class="collection">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">STORE MANAGEMENT</p>
+        <h2>Manage inventory.</h2>
+      </div>
+      <p id="inventory-summary"></p>
+    </div>
+
+    <p>Set how many of each product are in stock. Products at 0 show as out of stock in the store,
+       and stock goes down automatically when an order is placed.</p>
+
+    <table class="inventory-table">
+      <thead>
+        <tr><th>PRODUCT</th><th>PRICE</th><th>STOCK</th><th>STATUS</th><th></th></tr>
+      </thead>
+      <tbody id="inventory-body"></tbody>
+    </table>
+    <p id="inventory-message" role="status"></p>
+  </main>
+
+  <script src="cart/cart.js"></script>
+  <script src="script.js"></script>
+  <script src="inventory.js"></script>
+  <script>
+    function renderInventory() {
+      const list = Inventory.loadInventoryProducts();
+      const body = document.getElementById("inventory-body");
+      body.innerHTML = "";
+
+      let low = 0, out = 0;
+      list.forEach((product) => {
+        const stock = Inventory.stockOf(product);
+        const status = Inventory.stockStatus(stock);
+        if (stock === 0) out++; else if (status === "Low stock") low++;
+
+        const row = document.createElement("tr");
+        const name = document.createElement("td"); name.textContent = product.name;
+        const price = document.createElement("td"); price.textContent = "$" + (product.priceCents / 100).toFixed(2);
+
+        const stockCell = document.createElement("td");
+        const input = document.createElement("input");
+        input.type = "number"; input.min = "0"; input.step = "1"; input.value = stock;
+        input.setAttribute("aria-label", "Stock for " + product.name);
+        stockCell.appendChild(input);
+
+        const statusCell = document.createElement("td");
+        statusCell.className = "status " + (stock === 0 ? "out" : status === "Low stock" ? "low" : "ok");
+        statusCell.textContent = status;
+
+        const actionCell = document.createElement("td");
+        const save = document.createElement("button");
+        save.type = "button"; save.textContent = "SAVE";
+        save.addEventListener("click", () => {
+          const value = Number(input.value);
+          const message = document.getElementById("inventory-message");
+          if (!Number.isInteger(value) || value < 0) {
+            message.textContent = "Stock must be a whole number, 0 or more.";
+            return;
+          }
+          const updated = Inventory.setProductStock(Inventory.loadInventoryProducts(), product.id, value);
+          Inventory.saveInventoryProducts(updated);
+          message.textContent = `Stock for ${product.name} set to ${value}.`;
+          renderInventory();
+        });
+        actionCell.appendChild(save);
+
+        row.append(name, price, stockCell, statusCell, actionCell);
+        body.appendChild(row);
+      });
+
+      document.getElementById("inventory-summary").textContent =
+        `${list.length} PRODUCTS · ${low} LOW · ${out} OUT`;
+    }
+
+    renderInventory();
+  </script>
+</body>
+</html>

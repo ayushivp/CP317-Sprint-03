@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Espresso Machine #3 Description</title>
+    </head>
+    <body>
+        <a href="../ProductInfo.html">Back to Product Info</a>
+
+         <img src="https://imgs.search.brave.com/IYFDx8Hoof-ZcPaIAuWVCCmtgRIvmbMJ4thqWZBhrHw/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9tLm1l/ZGlhLWFtYXpvbi5j/b20vaW1hZ2VzL0kv/ODFweXlzM2xvUEwu/anBn">
+            
+        <h1>Espresso Machine #3 Description</h1>
+        <p>This is a detailed description of the third espresso machine. The machine in the photos is not for sale; this is a prototype.</p>
+        <p>Price: $159.99</p>
+
+        <!--button to add to cart with data attributes for product id and price in cents-->
+            <button class="add-to-cart" data-id="machine-3" data-price-cents="15999" type="button">
+                Add to Cart
+            </button>
+
+    <script src="products/cart.js"></script>
+    <script>
+        const CART_KEY = "espresso-edit-cart";
+
+        document.querySelectorAll(".add-to-cart").forEach(button => {
+            button.addEventListener("click", () => {
+                const product = button.closest(".product");
+                const cart = new Cart(JSON.parse(localStorage.getItem(CART_KEY)) || []);
+
+                cart.addItem({
+                    id: button.dataset.id,
+                    name: product.querySelector("h2").textContent,
+                    priceCents: Number(button.dataset.priceCents),
+                    image: product.querySelector("img").src
+                });
+
+                localStorage.setItem(CART_KEY, JSON.stringify(cart.getItems()));
+                alert("Added to cart: " + product.querySelector("h2").textContent);
+            });
+        });
+    </script>
+    </body>
+</html>

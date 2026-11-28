@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Product Information</title>
+        
+    </head>
+    <body>
+        <h1>Featured Products</h1>
+        <p>This is a simple product information page.(the machines in the photos are not for sale. this is a prototype)</p>
+
+        <button class = "go-to-cart" type = "button" onclick="window.location.href='products/cart.html'">Cart</button>
+        <p>  Cart count: <span id="cart-count">0</span>  </p>
+
+        <div class="product">
+            <img src="https://imgs.search.brave.com/MItZTyRjEWkP92tM_zq7IWBbEutdoWKVxlMVBOGDlDw/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jbGl2/ZWNvZmZlZS5jb20v/Y2RuL3Nob3AvZmls/ZXMvTHVjY2EtVGVt/cG8tUG9saXNoZWQt/U3RhaW5sZXNzLUVz/cHJlc3NvLU1hY2hp/bmUtTGlmZXN0eWxl/LWJ5LUNsaXZlLUNv/ZmZlZS0yNS5qcGc_/dj0xNzY3MDQ0MjIz/JndpZHRoPTMyMA">
+            <h2>Espresso Machine #1</h2>
+            <a href="products/product-description-1.html">Description goes here.</a>
+            <p>Price: $249.99</p>
+            <p>Stock: <span id="machine-1-stock">10</span></p>
+            <!--button to add to cart with data attributes for product id and price in cents-->
+            <button class="add-to-cart" data-id="machine-1" data-price-cents="24999" type="button">
+                Add to Cart
+            </button>
+        </div>
+        <p>    </p> 
+        <div class="product">
+            <img src="https://imgs.search.brave.com/vsxgWFY1vtiXKfue3pfNL_Wyn-sXzrdRgxyScNZjz60/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/c2VyaW91c2VhdHMu/Y29tL3RobWIvM3B2/RF9hWlUxZDVIUVBo/akVJQkU0dzdpeThJ/PS9maXQtaW4vMTUw/MHgyNjY4L2ZpbHRl/cnM6bm9fdXBzY2Fs/ZSgpOm1heF9ieXRl/cygxNTAwMDApOnN0/cmlwX2ljYygpOmZv/cm1hdCh3ZWJwKS9z/ZWEtcHJvZHVjdC1n/YWdnaWEtY2xhc3Np/Yy1wcm8tZXNwcmVz/c28tbWFjaGluZS1u/c2ltcHNvbi0zNDYw/LWFiMmVhYzE5NTQ5/ZTRjNjdhMDMzZTFk/MjAyNTdhZmQ5Lmpw/ZWc">
+            <h2>Espresso Machine #2</h2>
+            <a href="products/product-description-2.html">Description goes here.</a>
+            <p>Price: $159.99</p>
+            <p>Stock: <span id="machine-2-stock">10</span></p>
+            <!--button to add to cart with data attributes for product id and price in cents-->
+            <button class="add-to-cart" data-id="machine-2" data-price-cents="15999" type="button">
+                Add to Cart
+            </button>
+        </div>
+         <p>    </p>
+
+         
+        <div class="product">
+            <img src="https://imgs.search.brave.com/IYFDx8Hoof-ZcPaIAuWVCCmtgRIvmbMJ4thqWZBhrHw/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9tLm1l/ZGlhLWFtYXpvbi5j/b20vaW1hZ2VzL0kv/ODFweXlzM2xvUEwu/anBn">
+            <h2>Espresso Machine #3</h2>
+            <a href="products/product-description-3.html">Description goes here.</a>
+            <p>Price: $159.99</p>
+            <p>Stock: <span id="machine-3-stock">10</span></p>
+            <!--button to add to cart with data attributes for product id and price in cents-->
+            <button class="add-to-cart" data-id="machine-3" data-price-cents="15999" type="button">
+                Add to Cart
+            </button>
+
+            <p>    </p>
+            <p>    </p>
+        
+
+        
+        </div>
+
+            <button class = "reset-cart" type = "button" onclick="localStorage.removeItem('espresso-edit-cart'); location.reload();">Reset Cart</button>
+
+    <script src="products/cart.js"></script>
+    <script>
+        const CART_KEY = "espresso-edit-cart";
+        const STOCK_BY_ID = {
+            "machine-1": 10,
+            "machine-2": 10,
+            "machine-3": 10
+        };
+
+        const cartCount = document.getElementById("cart-count");
+
+        function getCartItems() {
+            const items = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+            return Array.isArray(items) ? items : [];
+        }
+
+        function updateCartCount() {
+            cartCount.textContent = new Cart(getCartItems()).getItemCount();
+        }
+
+        function updateStockDisplays() {
+            const items = getCartItems();
+
+            document.querySelectorAll(".product").forEach(product => {
+                const button = product.querySelector(".add-to-cart");
+                const stockDisplay = product.querySelector("[id$='-stock']");
+                const productId = button.dataset.id;
+                const cartItem = items.find(item => item.id === productId);
+                const quantityInCart = cartItem ? cartItem.quantity : 0;
+                const available = Math.max(
+                    0,
+                    STOCK_BY_ID[productId] - quantityInCart
+                );
+
+                stockDisplay.textContent = available;
+                button.disabled = available === 0;
+                button.textContent = available === 0 ? "Out of Stock" : "Add to Cart";
+            });
+        }
+
+        updateCartCount();
+        updateStockDisplays();
+
+        window.addEventListener("storage", event => {
+            if (event.key === CART_KEY) {
+                updateCartCount();
+                updateStockDisplays();
+            }
+        });
+
+        document.querySelectorAll(".add-to-cart").forEach(button => {
+            button.addEventListener("click", () => {
+                const product = button.closest(".product");
+                const productId = button.dataset.id;
+                const cart = new Cart(getCartItems());
+                const existingItem = cart.getItems().find(
+                    item => item.id === productId
+                );
+                const quantityInCart = existingItem ? existingItem.quantity : 0;
+
+                if (quantityInCart >= STOCK_BY_ID[productId]) {
+                    alert("Sorry, this product is out of stock.");
+                    return;
+                }
+
+                cart.addItem({
+                    id: productId,
+                    name: product.querySelector("h2").textContent,
+                    priceCents: Number(button.dataset.priceCents),
+                    image: product.querySelector("img").src
+                });
+
+                localStorage.setItem(CART_KEY, JSON.stringify(cart.getItems()));
+                updateCartCount();
+                updateStockDisplays();
+                alert("Added to cart: " + product.querySelector("h2").textContent);
+            });
+        });
+    </script>
+    </body>
+
+</html>
